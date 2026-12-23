@@ -382,19 +382,17 @@
 /* ============================================================
    OWNER SETTINGS — change these two lines only
    ============================================================ */
-const AD_LINK  = "PASTE_ADSTERRA_LINK_HERE";   // <-- paste your Adsterra link here
+const AD_LINK  = "https://asiafilm.org/4/b99da09ca6c11336b38355211b119c67";
 const SITE_URL = "https://salamat-ali769.github.io/gods-message-for-you/";
 /* ============================================================
-   While AD_LINK is still the placeholder above, every button
-   simply reveals its message/prayer on this page. Once a real
-   https:// link is pasted, the main buttons also open it in a
-   new tab — and the message still appears here.
+   Clicking a content button first opens AD_LINK in a new tab,
+   then reveals the message/prayer on this page, so the content
+   is already showing when the visitor comes back. If the new
+   tab is blocked, the content still reveals. Language and
+   share buttons never open the ad link.
    ============================================================ */
 
 function isRealUrl(v){ return typeof v === "string" && /^https?:\/\//i.test(v.trim()); }
-function openAd(){
-  if (isRealUrl(AD_LINK)) window.open(AD_LINK.trim(), "_blank", "noopener");
-}
 
 /* ---------------- Content ---------------- */
 
@@ -604,7 +602,7 @@ function dailyShareText(){
     (isRealUrl(SITE_URL) ? "\n\n" + ui().readMessage + ": " + SITE_URL.trim() : "");
 }
 $("revealBtn").addEventListener("click", function(){
-  openAd();
+  try { window.open(AD_LINK, "_blank"); } catch (e) {}
   const panel = $("dailyReveal");
   if (!dailyOpened){
     dailyOpened = true;
@@ -619,6 +617,7 @@ function renderAmen(){
   $("amenCount").textContent = amenCount + " " + (amenCount === 1 ? ui().amenSingular : ui().amenPlural);
 }
 $("amenBtn").addEventListener("click", function(){
+  try { window.open(AD_LINK, "_blank"); } catch (e) {}
   amenCount++;
   renderAmen();
   const f = document.createElement("span");
@@ -652,7 +651,7 @@ function renderNeeds(){
     btn.querySelector(".name").textContent = need.name;
     btn.querySelector(".sub").textContent = need.sub;
     btn.addEventListener("click", function(){
-      openAd();
+      try { window.open(AD_LINK, "_blank"); } catch (e) {}
       currentNeedIndex = i;
       grid.querySelectorAll(".need-card").forEach(c => c.classList.remove("active"));
       btn.classList.add("active");
@@ -703,7 +702,7 @@ $("blessingForm").addEventListener("submit", function(e){
     return;
   }
   $("nameError").classList.remove("show");
-  openAd();
+  try { window.open(AD_LINK, "_blank"); } catch (e) {}
   const name = raw.charAt(0).toUpperCase() + raw.slice(1);
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
@@ -729,8 +728,8 @@ function setDayNight(which){
   $("tabMorning").setAttribute("aria-selected", which === "morning");
   $("tabNight").setAttribute("aria-selected", which === "night");
 }
-$("tabMorning").addEventListener("click", function(){ setDayNight("morning"); });
-$("tabNight").addEventListener("click", function(){ setDayNight("night"); });
+$("tabMorning").addEventListener("click", function(){ try { window.open(AD_LINK, "_blank"); } catch (e) {} setDayNight("morning"); });
+$("tabNight").addEventListener("click", function(){ try { window.open(AD_LINK, "_blank"); } catch (e) {} setDayNight("night"); });
 
 /* ---------------- 7 Days of Prayer ---------------- */
 function renderDays(){
@@ -756,6 +755,7 @@ function renderDays(){
     bodyWrap.querySelector(".dv").textContent = day.v;
     bodyWrap.querySelector(".verse-ref").textContent = "— " + day.r;
     btn.addEventListener("click", function(){
+      if (!openDays.has(i)) try { window.open(AD_LINK, "_blank"); } catch (e) {}
       const isOpen = item.classList.toggle("open");
       bodyWrap.classList.toggle("open", isOpen);
       btn.setAttribute("aria-expanded", isOpen);
